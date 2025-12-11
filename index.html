@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GitHub User Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" role="application" aria-labelledby="title">
+    <header>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm3.5 13.5a1.5 1.5 0 1 1-1.5-1.5 1.5 1.5 0 0 1 1.5 1.5z" fill="#2dd4bf"/>
+      </svg>
+      <div>
+        <h1 id="title">GitHub User Searcher</h1>
+        <div class="muted"></div>
+      </div>
+    </header>
+
+    <form id="searchForm" aria-label="Search GitHub user">
+      <input id="username" type="text" placeholder="e.g. torvalds or octocat" aria-label="GitHub username" required />
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="main" id="resultArea" aria-live="polite">
+      <div class="card" id="leftCard">
+        <div class="center muted">Search for a GitHub user to see their profile.</div>
+      </div>
+      <div class="card" id="rightCard">
+        <div class="center muted">Top repositories and details will appear here.</div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+  
+</body>
+</html>

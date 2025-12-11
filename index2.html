@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GitHub User Searcher</title>
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#2dd4bf;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:linear-gradient(180deg,#071023 0%, #081128 100%);
+      color:#e6eef6;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .app{
+      width:100%;
+      max-width:920px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:20px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.6);
+      display:grid;
+      gap:16px;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    header h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:0.2px;
+    }
+    form{
+      display:flex;
+      gap:8px;
+      margin-top:4px;
+    }
+    input[type="text"]{
+      flex:1;
+      padding:10px 12px;
+      border-radius:8px;
+      background:#071023;
+      color:var(--muted);
+      border:1px solid rgba(255,255,255,0.04);
+      font-size:15px;
+    }
+    button{
+      padding:10px 14px;
+      background:var(--accent);
+      color:#012017;
+      border:none;
+      border-radius:8px;
+      font-weight:600;
+      cursor:pointer;
+    }
+    .main{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      gap:18px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border-radius:10px;
+      padding:14px;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .profile{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-direction:column;
+      text-align:center;
+    }
+    .avatar{
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      overflow:hidden;
+      border:4px solid rgba(255,255,255,0.04);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#021220;
+    }
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .name{font-weight:700;margin-top:8px}
+    .nick{color:var(--muted);font-size:13px;margin-top:2px}
+    .bio{color:var(--muted);font-size:13px;margin-top:8px}
+
+    .stats{
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+      width:100%;
+      justify-content:space-between;
+    }
+    .stat{
+      background:rgba(255,255,255,0.02);
+      padding:8px;
+      border-radius:8px;
+      flex:1;
+      text-align:center;
+      font-weight:600;
+      font-size:13px;
+    }
+
+    .repos-list{display:flex;flex-direction:column;gap:10px}
+    .repo{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+      padding:10px;
+      border-radius:8px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .repo a{font-weight:700;color:#dffbf4;text-decoration:none}
+    .repo small{color:var(--muted);display:block;margin-top:6px;font-size:13px}
+    .meta{display:flex;gap:8px;color:var(--muted);font-size:13px;align-items:center}
+
+    .center{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      color:var(--muted);
+    }
+
+    .spinner{
+      width:28px;height:28px;border-radius:50%;
+      border:4px solid rgba(255,255,255,0.06);
+      border-top-color:var(--accent);
+      animation:spin 1s linear infinite;
+      margin:0 auto;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .muted{color:var(--muted);font-size:14px}
+    .link{color:var(--accent);text-decoration:none;font-weight:600}
+
+    @media (max-width:760px){
+      .main{grid-template-columns: 1fr; }
+      .avatar{width:96px;height:96px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-labelledby="title">
+    <header>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm3.5 13.5a1.5 1.5 0 1 1-1.5-1.5 1.5 1.5 0 0 1 1.5 1.5z" fill="#2dd4bf"/>
+      </svg>
+      <div>
+        <h1 id="title">GitHub User Searcher</h1>
+        <div class="muted"></div>
+      </div>
+    </header>
+
+    <form id="searchForm" aria-label="Search GitHub user">
+      <input id="username" type="text" placeholder="e.g. torvalds or octocat" aria-label="GitHub username" required />
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="main" id="resultArea" aria-live="polite">
+      <div class="card" id="leftCard">
+        <div class="center muted">Search for a GitHub user to see their profile.</div>
+      </div>
+      <div class="card" id="rightCard">
+        <div class="center muted">Top repositories and details will appear here.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const form = document.getElementById('searchForm');
+    const input = document.getElementById('username');
+    const leftCard = document.getElementById('leftCard');
+    const rightCard = document.getElementById('rightCard');
+
+    // Format ISO date into readable
+    function formatDate(iso){
+      const d = new Date(iso);
+      return d.toLocaleDateString(undefined, {year:'numeric',month:'short',day:'numeric'});
+    }
+
+    // Show a loading state
+    function showLoading(){
+      leftCard.innerHTML = '<div class="center"><div class="spinner" aria-hidden="true"></div></div>';
+      rightCard.innerHTML = '<div class="center muted">Fetching repositories…</div>';
+    }
+
+    // Show a friendly error
+    function showError(message){
+      leftCard.innerHTML = '<div class="center muted">' + message + '</div>';
+      rightCard.innerHTML = '';
+    }
+
+    // Render user profile info
+    function renderProfile(user){
+      leftCard.innerHTML = `
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">
+            <img src="${user.avatar_url}" alt="${user.login} avatar" />
+          </div>
+          <div class="name">${user.name ? user.name : ''}</div>
+          <div class="nick">@${user.login}</div>
+          <div class="bio">${user.bio ? user.bio : '<span class="muted">No bio</span>'}</div>
+
+          <div class="stats" style="margin-top:12px;width:100%">
+            <div class="stat"><div style="font-size:12px;color:var(--muted)">Repos</div>${user.public_repos}</div>
+            <div class="stat"><div style="font-size:12px;color:var(--muted)">Followers</div>${user.followers}</div>
+            <div class="stat"><div style="font-size:12px;color:var(--muted)">Following</div>${user.following}</div>
+          </div>
+
+          <div style="margin-top:12px;width:100%;text-align:left;font-size:13px;color:var(--muted)">
+            ${user.location ? '📍 ' + user.location + '<br/>' : ''}
+            ${user.company ? '🏢 ' + user.company + '<br/>' : ''}
+            ${user.blog ? '🔗 <a class="link" href="' + (user.blog.startsWith('http') ? user.blog : 'https://' + user.blog) + '" target="_blank" rel="noopener">' + user.blog + '</a><br/>' : ''}
+            <div style="margin-top:8px;font-size:12px">Account created: ${formatDate(user.created_at)}</div>
+            <div style="margin-top:6px"><a class="link" href="${user.html_url}" target="_blank" rel="noopener">View on GitHub</a></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render repos (top N by stars)
+    function renderRepos(repos){
+      if(!repos || repos.length === 0){
+        rightCard.innerHTML = '<div class="center muted">No public repositories.</div>';
+        return;
+      }
+      // Build list HTML
+      const list = repos.map(r => `
+        <div class="repo" title="${r.name}">
+          <div style="flex:1">
+            <a href="${r.html_url}" target="_blank" rel="noopener">${r.name}</a>
+            <small>${r.description ? r.description : ''}</small>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;min-width:86px">
+            <div class="meta">
+              <span>★ ${r.stargazers_count}</span>
+              <span>🍴 ${r.forks_count}</span>
+            </div>
+            <div class="meta" style="margin-top:8px">${r.language ? r.language : ''}</div>
+          </div>
+        </div>
+      `).join('');
+      rightCard.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="muted">Top repositories</div><div class="muted">Showing up to 5</div></div><div class="repos-list">' + list + '</div>';
+    }
+
+    // Main fetch function
+    async function fetchGitHubUser(username){
+      // Prevent empty searches
+      if(!username) return showError('Type a username first.');
+
+      showLoading();
+      try {
+        // Fetch user profile
+        const profileResp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
+        if(profileResp.status === 404){
+          return showError('User not found. Try another username.');
+        }
+        if(profileResp.status === 403){
+          // Possibly rate-limited
+          return showError('Rate limit reached or request forbidden. Try again later or use a token.');
+        }
+        if(!profileResp.ok){
+          return showError('Network or server error: ' + profileResp.statusText);
+        }
+        const user = await profileResp.json();
+        renderProfile(user);
+
+        // Fetch repos (up to 100) and pick top 5 by stars
+        const reposResp = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100`);
+        if(!reposResp.ok){
+          // still show profile even if repos failed
+          rightCard.innerHTML = '<div class="center muted">Could not fetch repositories.</div>';
+          return;
+        }
+        const repos = await reposResp.json();
+        // Sort descending by stars, then updated date fallback
+        repos.sort((a,b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)));
+        const top = repos.slice(0,5);
+        renderRepos(top);
+
+      } catch (err){
+        console.error(err);
+        showError('Unexpected error. Check console.');
+      }
+    }
+
+    // Form submit handler
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const username = input.value.trim();
+      fetchGitHubUser(username);
+    });
+
+    // Optional: quick keyboard-shortcut to focus input (press /)
+    window.addEventListener('keydown', (e) => {
+      if(e.key === '/' && document.activeElement !== input){
+        e.preventDefault();
+        input.focus();
+      }
+    });
+
+    // Pre-fill with a demo user for convenience (comment out if you hate helpfulness)
+    // input.value = 'octocat'; fetchGitHubUser('octocat');
+  </script>
+</body>
+</html>
